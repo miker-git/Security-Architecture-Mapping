@@ -1,0 +1,1567 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Security Architecture Control Mapping Framework</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Sora:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0c0f;
+    --bg-card: #0f1318;
+    --bg-card-hover: #141920;
+    --bg-header: #070909;
+    --border: rgba(255,255,255,0.07);
+    --border-strong: rgba(255,255,255,0.14);
+    --text-primary: #e8eaed;
+    --text-secondary: #8b9099;
+    --text-muted: #545a63;
+    --font-display: 'Sora', sans-serif;
+    --font-mono: 'JetBrains Mono', monospace;
+    /* Risk colours */
+    --critical: #e05252;
+    --critical-dim: rgba(224,82,82,0.12);
+    --critical-glow: rgba(224,82,82,0.25);
+    --high: #e07d52;
+    --high-dim: rgba(224,125,82,0.12);
+    --high-glow: rgba(224,125,82,0.25);
+    --medium: #d4b44a;
+    --medium-dim: rgba(212,180,74,0.12);
+    --medium-glow: rgba(212,180,74,0.25);
+    --low: #52b788;
+    --low-dim: rgba(82,183,136,0.12);
+    --low-glow: rgba(82,183,136,0.25);
+    /* Framework colours */
+    --cis: #5b8dee;
+    --cis-dim: rgba(91,141,238,0.12);
+    --nist: #9d72e8;
+    --nist-dim: rgba(157,114,232,0.12);
+    --csf: #44c0b4;
+    --csf-dim: rgba(68,192,180,0.12);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text-primary);
+    font-family: var(--font-display);
+    font-size: 14px;
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+
+  /* ── Header ── */
+  header {
+    background: var(--bg-header);
+    border-bottom: 1px solid var(--border-strong);
+    padding: 2rem 2.5rem 1.5rem;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .header-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 2rem;
+    flex-wrap: wrap;
+  }
+
+  .header-eyebrow {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 0.4rem;
+  }
+
+  h1 {
+    font-size: 22px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    color: var(--text-primary);
+    line-height: 1.2;
+  }
+
+  h1 span {
+    color: var(--text-muted);
+    font-weight: 300;
+  }
+
+  .header-meta {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-top: 0.4rem;
+    font-family: var(--font-mono);
+  }
+
+  .legend {
+    display: flex;
+    gap: 1.5rem;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .legend-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .legend-label {
+    font-family: var(--font-mono);
+    font-size: 9px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 2px;
+  }
+
+  .legend-items {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    color: var(--text-secondary);
+    cursor: pointer;
+    transition: color 0.15s;
+  }
+
+  .legend-item:hover { color: var(--text-primary); }
+
+  .legend-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .legend-bar {
+    width: 18px;
+    height: 4px;
+    border-radius: 2px;
+    flex-shrink: 0;
+  }
+
+  /* ── Filters ── */
+  .filter-bar {
+    padding: 0.9rem 2.5rem;
+    background: var(--bg-header);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .filter-label {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-right: 4px;
+  }
+
+  .filter-btn {
+    padding: 4px 12px;
+    border-radius: 20px;
+    border: 1px solid var(--border-strong);
+    background: transparent;
+    color: var(--text-secondary);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .filter-btn:hover {
+    border-color: rgba(255,255,255,0.3);
+    color: var(--text-primary);
+  }
+
+  .filter-btn.active {
+    background: rgba(255,255,255,0.08);
+    color: var(--text-primary);
+    border-color: rgba(255,255,255,0.2);
+  }
+
+  .filter-btn.active.f-critical { background: var(--critical-dim); color: var(--critical); border-color: rgba(224,82,82,0.3); }
+  .filter-btn.active.f-high     { background: var(--high-dim);     color: var(--high);     border-color: rgba(224,125,82,0.3); }
+  .filter-btn.active.f-medium   { background: var(--medium-dim);   color: var(--medium);   border-color: rgba(212,180,74,0.3); }
+  .filter-btn.active.f-low      { background: var(--low-dim);      color: var(--low);      border-color: rgba(82,183,136,0.3); }
+
+  .sep { width: 1px; height: 20px; background: var(--border-strong); margin: 0 4px; }
+
+  /* ── Main layout ── */
+  main {
+    padding: 2rem 2.5rem;
+    max-width: 1600px;
+    margin: 0 auto;
+  }
+
+  /* ── Domain sections ── */
+  .domain {
+    margin-bottom: 2.5rem;
+  }
+
+  .domain-header {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 1rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .domain-risk-bar {
+    width: 4px;
+    height: 36px;
+    border-radius: 2px;
+    flex-shrink: 0;
+  }
+
+  .domain-info { flex: 1; }
+
+  .domain-name {
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    color: var(--text-primary);
+  }
+
+  .domain-desc {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-top: 1px;
+  }
+
+  .domain-risk-badge {
+    font-family: var(--font-mono);
+    font-size: 9px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-weight: 500;
+  }
+
+  .risk-critical .domain-risk-bar { background: var(--critical); }
+  .risk-critical .domain-risk-badge { background: var(--critical-dim); color: var(--critical); border: 1px solid rgba(224,82,82,0.25); }
+  .risk-critical .domain-name { border-left: none; }
+
+  .risk-high .domain-risk-bar { background: var(--high); }
+  .risk-high .domain-risk-badge { background: var(--high-dim); color: var(--high); border: 1px solid rgba(224,125,82,0.25); }
+
+  .risk-medium .domain-risk-bar { background: var(--medium); }
+  .risk-medium .domain-risk-badge { background: var(--medium-dim); color: var(--medium); border: 1px solid rgba(212,180,74,0.25); }
+
+  .risk-low .domain-risk-bar { background: var(--low); }
+  .risk-low .domain-risk-badge { background: var(--low-dim); color: var(--low); border: 1px solid rgba(82,183,136,0.25); }
+
+  /* ── Control cards grid ── */
+  .controls-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+    gap: 1rem;
+  }
+
+  .control-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1rem 1.1rem 1rem;
+    transition: all 0.2s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .control-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+  }
+
+  .risk-critical .control-card::before { background: var(--critical); }
+  .risk-high     .control-card::before { background: var(--high); }
+  .risk-medium   .control-card::before { background: var(--medium); }
+  .risk-low      .control-card::before { background: var(--low); }
+
+  .control-card:hover {
+    background: var(--bg-card-hover);
+    border-color: var(--border-strong);
+    transform: translateY(-1px);
+  }
+
+  .card-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-bottom: 0.6rem;
+  }
+
+  .control-name {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-primary);
+    line-height: 1.35;
+    flex: 1;
+  }
+
+  .control-id {
+    font-family: var(--font-mono);
+    font-size: 9px;
+    color: var(--text-muted);
+    padding: 3px 7px;
+    background: rgba(255,255,255,0.04);
+    border-radius: 4px;
+    border: 1px solid var(--border);
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .control-desc {
+    font-size: 12px;
+    color: var(--text-secondary);
+    line-height: 1.55;
+    margin-bottom: 0.85rem;
+  }
+
+  /* ── Framework mappings ── */
+  .mappings {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .mapping-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  .fw-badge {
+    font-family: var(--font-mono);
+    font-size: 9px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    padding: 3px 7px;
+    border-radius: 4px;
+    white-space: nowrap;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  .fw-cis  { background: var(--cis-dim);  color: var(--cis);  border: 1px solid rgba(91,141,238,0.25); }
+  .fw-nist { background: var(--nist-dim); color: var(--nist); border: 1px solid rgba(157,114,232,0.25); }
+  .fw-csf  { background: var(--csf-dim);  color: var(--csf);  border: 1px solid rgba(68,192,180,0.25); }
+
+  .mapping-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    flex: 1;
+  }
+
+  .map-tag {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--text-secondary);
+    background: rgba(255,255,255,0.04);
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    padding: 2px 6px;
+    white-space: nowrap;
+    transition: all 0.15s;
+  }
+
+  .map-tag:hover {
+    background: rgba(255,255,255,0.08);
+    color: var(--text-primary);
+    border-color: var(--border-strong);
+  }
+
+  /* ── Stats bar ── */
+  .stats-bar {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 1px;
+    background: var(--border);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+    margin-bottom: 2.5rem;
+  }
+
+  .stat {
+    background: var(--bg-card);
+    padding: 1rem 1.25rem;
+    text-align: center;
+  }
+
+  .stat-num {
+    font-size: 26px;
+    font-weight: 600;
+    letter-spacing: -0.03em;
+    line-height: 1;
+    margin-bottom: 4px;
+  }
+
+  .stat-label {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+
+  .stat-num.c-critical { color: var(--critical); }
+  .stat-num.c-high     { color: var(--high); }
+  .stat-num.c-medium   { color: var(--medium); }
+  .stat-num.c-low      { color: var(--low); }
+  .stat-num.c-total    { color: var(--text-primary); }
+
+  /* ── Hidden state ── */
+  .domain.hidden { display: none; }
+  .control-card.hidden { display: none; }
+
+  /* ── Framework filter highlight/dim ── */
+  .mapping-row { transition: opacity 0.2s; }
+  .mapping-row.fw-dim { opacity: 0.2; }
+  .mapping-row.fw-highlight .fw-badge { box-shadow: 0 0 0 1px currentColor; }
+  .mapping-row.fw-highlight .map-tag {
+    background: rgba(255,255,255,0.08);
+    color: var(--text-primary);
+    border-color: var(--border-strong);
+  }
+  .control-card.fw-focused { border-color: var(--border-strong); }
+
+  /* ── Footer ── */
+  footer {
+    padding: 1.5rem 2.5rem;
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 1rem;
+  }
+
+  .footer-text {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--text-muted);
+    letter-spacing: 0.06em;
+  }
+
+  .footer-badges {
+    display: flex;
+    gap: 8px;
+  }
+
+  .footer-badge {
+    font-family: var(--font-mono);
+    font-size: 9px;
+    padding: 3px 8px;
+    border-radius: 4px;
+    border: 1px solid var(--border-strong);
+    color: var(--text-muted);
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-top">
+    <div>
+      <div class="header-eyebrow">Security Architecture — Control Mapping Framework</div>
+      <h1>Architecture Controls <span>→ CIS 18 · NIST SP 800-53 · NIST CSF</span></h1>
+      <div class="header-meta">v1.0 · 2026 · 8 Domains · 32 Controls</div>
+    </div>
+    <div class="legend">
+      <div class="legend-group">
+        <div class="legend-label">Risk rating</div>
+        <div class="legend-items">
+          <div class="legend-item"><div class="legend-dot" style="background:var(--critical)"></div>Critical</div>
+          <div class="legend-item"><div class="legend-dot" style="background:var(--high)"></div>High</div>
+          <div class="legend-item"><div class="legend-dot" style="background:var(--medium)"></div>Medium</div>
+          <div class="legend-item"><div class="legend-dot" style="background:var(--low)"></div>Low</div>
+        </div>
+      </div>
+      <div class="legend-group">
+        <div class="legend-label">Framework</div>
+        <div class="legend-items">
+          <div class="legend-item"><div class="legend-bar" style="background:var(--cis)"></div>CIS 18</div>
+          <div class="legend-item"><div class="legend-bar" style="background:var(--nist)"></div>NIST 800-53</div>
+          <div class="legend-item"><div class="legend-bar" style="background:var(--csf)"></div>NIST CSF</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div class="filter-bar">
+  <span class="filter-label">Filter:</span>
+  <button class="filter-btn active" data-group="risk" onclick="filterRisk('all', this)">All</button>
+  <div class="sep"></div>
+  <button class="filter-btn f-critical" data-group="risk" onclick="filterRisk('critical', this)">Critical</button>
+  <button class="filter-btn f-high"     data-group="risk" onclick="filterRisk('high', this)">High</button>
+  <button class="filter-btn f-medium"   data-group="risk" onclick="filterRisk('medium', this)">Medium</button>
+  <button class="filter-btn f-low"      data-group="risk" onclick="filterRisk('low', this)">Low</button>
+  <div class="sep"></div>
+  <button class="filter-btn" data-group="fw" onclick="filterFramework('cis', this)">CIS 18</button>
+  <button class="filter-btn" data-group="fw" onclick="filterFramework('nist', this)">NIST 800-53</button>
+  <button class="filter-btn" data-group="fw" onclick="filterFramework('csf', this)">NIST CSF</button>
+</div>
+
+<main>
+
+  <!-- Stats -->
+  <div class="stats-bar">
+    <div class="stat"><div class="stat-num c-total">32</div><div class="stat-label">Total Controls</div></div>
+    <div class="stat"><div class="stat-num c-critical">8</div><div class="stat-label">Critical Risk</div></div>
+    <div class="stat"><div class="stat-num c-high">11</div><div class="stat-label">High Risk</div></div>
+    <div class="stat"><div class="stat-num c-medium">9</div><div class="stat-label">Medium Risk</div></div>
+    <div class="stat"><div class="stat-num c-low">4</div><div class="stat-label">Low Risk</div></div>
+    <div class="stat"><div class="stat-num" style="color:var(--cis)">18</div><div class="stat-label">CIS Controls</div></div>
+    <div class="stat"><div class="stat-num" style="color:var(--nist)">53</div><div class="stat-label">NIST Families</div></div>
+    <div class="stat"><div class="stat-num" style="color:var(--csf)">6</div><div class="stat-label">CSF Functions</div></div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════
+       DOMAIN 1 — Identity & Access Management  CRITICAL
+  ════════════════════════════════════════════════ -->
+  <section class="domain risk-critical" data-risk="critical">
+    <div class="domain-header">
+      <div class="domain-risk-bar"></div>
+      <div class="domain-info">
+        <div class="domain-name">Identity &amp; Access Management</div>
+        <div class="domain-desc">Authentication, authorisation, privilege management and identity lifecycle controls</div>
+      </div>
+      <span class="domain-risk-badge">Critical</span>
+    </div>
+    <div class="controls-grid">
+
+      <div class="control-card">
+        <div class="card-top">
+          <div class="control-name">Multi-Factor Authentication</div>
+          <div class="control-id">IAM-01</div>
+        </div>
+        <div class="control-desc">Enforce MFA for all privileged accounts, remote access, and cloud console access. Hardware tokens required for Tier-0 assets.</div>
+        <div class="mappings">
+          <div class="mapping-row">
+            <span class="fw-badge fw-cis">CIS 18</span>
+            <div class="mapping-tags">
+              <span class="map-tag">CIS 6.3 – MFA for Admin</span>
+              <span class="map-tag">CIS 6.4 – MFA for Remote</span>
+              <span class="map-tag">CIS 6.5 – MFA for Cloud</span>
+            </div>
+          </div>
+          <div class="mapping-row">
+            <span class="fw-badge fw-nist">NIST</span>
+            <div class="mapping-tags">
+              <span class="map-tag">IA-2(1) Network Access Priv</span>
+              <span class="map-tag">IA-2(2) Network Access Non-Priv</span>
+              <span class="map-tag">IA-2(6) Remote Access</span>
+            </div>
+          </div>
+          <div class="mapping-row">
+            <span class="fw-badge fw-csf">CSF</span>
+            <div class="mapping-tags">
+              <span class="map-tag">PR.AA-01</span>
+              <span class="map-tag">PR.AA-02</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="control-card">
+        <div class="card-top">
+          <div class="control-name">Privileged Access Management</div>
+          <div class="control-id">IAM-02</div>
+        </div>
+        <div class="control-desc">Just-in-time privileged access with time-bound sessions, session recording, and break-glass procedures for Tier-0/1 accounts.</div>
+        <div class="mappings">
+          <div class="mapping-row">
+            <span class="fw-badge fw-cis">CIS 18</span>
+            <div class="mapping-tags">
+              <span class="map-tag">CIS 5.4 – Restrict Admin Priv</span>
+              <span class="map-tag">CIS 5.5 – Least Privilege</span>
+            </div>
+          </div>
+          <div class="mapping-row">
+            <span class="fw-badge fw-nist">NIST</span>
+            <div class="mapping-tags">
+              <span class="map-tag">AC-2 Account Management</span>
+              <span class="map-tag">AC-6 Least Privilege</span>
+              <span class="map-tag">AC-17 Remote Access</span>
+            </div>
+          </div>
+          <div class="mapping-row">
+            <span class="fw-badge fw-csf">CSF</span>
+            <div class="mapping-tags">
+              <span class="map-tag">PR.AA-05</span>
+              <span class="map-tag">PR.AA-06</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="control-card">
+        <div class="card-top">
+          <div class="control-name">Directory Services Hardening</div>
+          <div class="control-id">IAM-03</div>
+        </div>
+        <div class="control-desc">AD/LDAP tiering model, Protected Users group enforcement, Kerberos delegation restrictions, and regular SPN/ACL audits.</div>
+        <div class="mappings">
+          <div class="mapping-row">
+            <span class="fw-badge fw-cis">CIS 18</span>
+            <div class="mapping-tags">
+              <span class="map-tag">CIS 5.1 – Inventory Accounts</span>
+              <span class="map-tag">CIS 5.3 – Disable Dormant Accounts</span>
+            </div>
+          </div>
+          <div class="mapping-row">
+            <span class="fw-badge fw-nist">NIST</span>
+            <div class="mapping-tags">
+              <span class="map-tag">AC-2 Account Mgmt</span>
+              <span class="map-tag">IA-5 Authenticator Mgmt</span>
+              <span class="map-tag">CM-6 Config Settings</span>
+            </div>
+          </div>
+          <div class="mapping-row">
+            <span class="fw-badge fw-csf">CSF</span>
+            <div class="mapping-tags">
+              <span class="map-tag">PR.AA-01</span>
+              <span class="map-tag">PR.IR-01</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════════
+       DOMAIN 2 — Network Security  CRITICAL
+  ════════════════════════════════════════════════ -->
+  <section class="domain risk-critical" data-risk="critical">
+    <div class="domain-header">
+      <div class="domain-risk-bar"></div>
+      <div class="domain-info">
+        <div class="domain-name">Network Security Architecture</div>
+        <div class="domain-desc">Perimeter defence, segmentation, traffic inspection and zone-based access controls</div>
+      </div>
+      <span class="domain-risk-badge">Critical</span>
+    </div>
+    <div class="controls-grid">
+
+      <div class="control-card">
+        <div class="card-top">
+          <div class="control-name">Firewall &amp; Perimeter Defence</div>
+          <div class="control-id">NET-01</div>
+        </div>
+        <div class="control-desc">Stateful deny-by-default perimeter firewall with explicit allowlist. Egress filtering enforced. Rule-base reviewed quarterly.</div>
+        <div class="mappings">
+          <div class="mapping-row">
+            <span class="fw-badge fw-cis">CIS 18</span>
+            <div class="mapping-tags">
+              <span class="map-tag">CIS 12.1 – Network Infrastructure</span>
+              <span class="map-tag">CIS 12.2 – Scan for Unauthorised Conn</span>
+              <span class="map-tag">CIS 13.1 – Centralised Security Mgmt</span>
+            </div>
+          </div>
+          <div class="mapping-row">
+            <span class="fw-badge fw-nist">NIST</span>
+            <div class="mapping-tags">
+              <span class="map-tag">SC-7 Boundary Protection</span>
+              <span class="map-tag">SC-7(5) Deny by Default</span>
+              <span class="map-tag">CA-9 Internal Connections</span>
+            </div>
+          </div>
+          <div class="mapping-row">
+            <span class="fw-badge fw-csf">CSF</span>
+            <div class="mapping-tags">
+              <span class="map-tag">PR.IR-01</span>
+              <span class="map-tag">DE.CM-01</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="control-card">
+        <div class="card-top">
+          <div class="control-name">Network Segmentation &amp; Zoning</div>
+          <div class="control-id">NET-02</div>
+        </div>
+        <div class="control-desc">VLAN/zone isolation for WAN, LAN, DMZ, OT/IoT, and Management networks. No lateral routing between zones without explicit ACL permit.</div>
+        <div class="mappings">
+          <div class="mapping-row">
+            <span class="fw-badge fw-cis">CIS 18</span>
+            <div class="mapping-tags">
+              <span class="map-tag">CIS 12.2 – Segment Network</span>
+              <span class="map-tag">CIS 12.7 – Manage Remote Access</span>
+            </div>
+          </div>
+          <div class="mapping-row">
+            <span class="fw-badge fw-nist">NIST</span>
+            <div class="mapping-tags">
+              <span class="map-tag">SC-7(13) Isolation of Security Tools</span>
+              <span class="map-tag">AC-4 Info Flow Enforcement</span>
+            </div>
+          </div>
+          <div class="mapping-row">
+            <span class="fw-badge fw-csf">CSF</span>
+            <div class="mapping-tags">
+              <span class="map-tag">PR.IR-01</span>
+              <span class="map-tag">PR.IR-02</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="control-card">
+        <div class="card-top">
+          <div class="control-name">Intrusion Detection &amp; Prevention</div>
+          <div class="control-id">NET-03</div>
+        </div>
+        <div class="control-desc">Network-based IDS/IPS at perimeter and key internal chokepoints. Signature and behavioural detection with alert-to-SIEM integration.</div>
+        <div class="mappings">
+          <div class="mapping-row">
+            <span class="fw-badge fw-cis">CIS 18</span>
+            <div class="mapping-tags">
+              <span class="map-tag">CIS 13.3 – Deploy IDS</span>
+              <span class="map-tag">CIS 13.7 – Deploy NIPS</span>
+            </div>
+          </div>
+          <div class="mapping-row">
+            <span class="fw-badge fw-nist">NIST</span>
+            <div class="mapping-tags">
+              <span class="map-tag">SI-3 Malicious Code Protection</span>
+              <span class="map-tag">SI-4 System Monitoring</span>
+            </div>
+          </div>
+          <div class="mapping-row">
+            <span class="fw-badge fw-csf">CSF</span>
+            <div class="mapping-tags">
+              <span class="map-tag">DE.CM-01</span>
+              <span class="map-tag">DE.CM-03</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════════
+       DOMAIN 3 — Endpoint Security  HIGH
+  ════════════════════════════════════════════════ -->
+  <section class="domain risk-high" data-risk="high">
+    <div class="domain-header">
+      <div class="domain-risk-bar"></div>
+      <div class="domain-info">
+        <div class="domain-name">Endpoint Security</div>
+        <div class="domain-desc">Workstation and server hardening, EDR, patch management and device posture assurance</div>
+      </div>
+      <span class="domain-risk-badge">High</span>
+    </div>
+    <div class="controls-grid">
+
+      <div class="control-card">
+        <div class="card-top">
+          <div class="control-name">Endpoint Detection &amp; Response</div>
+          <div class="control-id">EP-01</div>
+        </div>
+        <div class="control-desc">EDR agent deployed to 100% of managed endpoints with telemetry forwarded to SIEM. Automated isolation capability for compromised hosts.</div>
+        <div class="mappings">
+          <div class="mapping-row">
+            <span class="fw-badge fw-cis">CIS 18</span>
+            <div class="mapping-tags">
+              <span class="map-tag">CIS 10.1 – Deploy Anti-malware</span>
+              <span class="map-tag">CIS 10.7 – Use Behaviour-based AV</span>
+            </div>
+          </div>
+          <div class="mapping-row">
+            <span class="fw-badge fw-nist">NIST</span>
+            <div class="mapping-tags">
+              <span class="map-tag">SI-3 Malicious Code Protection</span>
+              <span class="map-tag">IR-4 Incident Handling</span>
+            </div>
+          </div>
+          <div class="mapping-row">
+            <span class="fw-badge fw-csf">CSF</span>
+            <div class="mapping-tags">
+              <span class="map-tag">DE.CM-09</span>
+              <span class="map-tag">RS.MI-02</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="control-card">
+        <div class="card-top">
+          <div class="control-name">Patch &amp; Vulnerability Management</div>
+          <div class="control-id">EP-02</div>
+        </div>
+        <div class="control-desc">Critical patches applied within 14 days; high within 30 days. Authenticated scanning bi-weekly. CVSS ≥9.0 treated as emergency change.</div>
+        <div class="mappings">
+          <div class="mapping-row">
+            <span class="fw-badge fw-cis">CIS 18</span>
+            <div class="mapping-tags">
+              <span class="map-tag">CIS 7.2 – Remediate Vulnerabilities</span>
+              <span class="map-tag">CIS 7.3 – Automate Patch Management</span>
+              <span class="map-tag">CIS 7.4 – Manage Patch Process</span>
+            </div>
+          </div>
+          <div class="mapping-row">
+            <span class="fw-badge fw-nist">NIST</span>
+            <div class="mapping-tags">
+              <span class="map-tag">SI-2 Flaw Remediation</span>
+              <span class="map-tag">RA-5 Vulnerability Monitoring</span>
+            </div>
+          </div>
+          <div class="mapping-row">
+            <span class="fw-badge fw-csf">CSF</span>
+            <div class="mapping-tags">
+              <span class="map-tag">ID.RA-01</span>
+              <span class="map-tag">PR.MA-01</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="control-card">
+        <div class="card-top">
+          <div class="control-name">OS Hardening &amp; Secure Baseline</div>
+          <div class="control-id">EP-03</div>
+        </div>
+        <div class="control-desc">CIS Benchmark Level 2 applied to all server and workstation builds. Deviations documented with risk acceptance. Baseline drift detection automated.</div>
+        <div class="mappings">
+          <div class="mapping-row">
+            <span class="fw-badge fw-cis">CIS 18</span>
+            <div class="mapping-tags">
+              <span class="map-tag">CIS 4.1 – Establish Secure Config</span>
+              <span class="map-tag">CIS 4.2 – Maintain Secure Config</span>
+            </div>
+          </div>
+          <div class="mapping-row">
+            <span class="fw-badge fw-nist">NIST</span>
+            <div class="mapping-tags">
+              <span class="map-tag">CM-2 Baseline Configuration</span>
+              <span class="map-tag">CM-6 Configuration Settings</span>
+              <span class="map-tag">CM-7 Least Functionality</span>
+            </div>
+          </div>
+          <div class="mapping-row">
+            <span class="fw-badge fw-csf">CSF</span>
+            <div class="mapping-tags">
+              <span class="map-tag">PR.PS-01</span>
+              <span class="map-tag">PR.PS-02</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="control-card">
+        <div class="card-top">
+          <div class="control-name">Application Allow-listing</div>
+          <div class="control-id">EP-04</div>
+        </div>
+        <div class="control-desc">Approved software inventory enforced via allow-listing on servers and privileged workstations. Unapproved executables blocked and alerted.</div>
+        <div class="mappings">
+          <div class="mapping-row">
+            <span class="fw-badge fw-cis">CIS 18</span>
+            <div class="mapping-tags">
+              <span class="map-tag">CIS 2.5 – Allow-list Authorised Software</span>
+              <span class="map-tag">CIS 2.6 – Allow-list Auth Libraries</span>
+            </div>
+          </div>
+          <div class="mapping-row">
+            <span class="fw-badge fw-nist">NIST</span>
+            <div class="mapping-tags">
+              <span class="map-tag">CM-7(4) Unauthorised Software</span>
+              <span class="map-tag">CM-7(5) Authorised Software</span>
+              <span class="map-tag">SI-7 Software Integrity</span>
+            </div>
+          </div>
+          <div class="mapping-row">
+            <span class="fw-badge fw-csf">CSF</span>
+            <div class="mapping-tags">
+              <span class="map-tag">PR.PS-01</span>
+              <span class="map-tag">DE.CM-09</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════════
+       DOMAIN 4 — Data Protection  HIGH
+  ════════════════════════════════════════════════ -->
+  <section class="domain risk-high" data-risk="high">
+    <div class="domain-header">
+      <div class="domain-risk-bar"></div>
+      <div class="domain-info">
+        <div class="domain-name">Data Protection &amp; Cryptography</div>
+        <div class="domain-desc">Encryption at rest and in transit, DLP, data classification and cryptographic key management</div>
+      </div>
+      <span class="domain-risk-badge">High</span>
+    </div>
+    <div class="controls-grid">
+
+      <div class="control-card">
+        <div class="card-top">
+          <div class="control-name">Encryption at Rest</div>
+          <div class="control-id">DAT-01</div>
+        </div>
+        <div class="control-desc">AES-256 full-disk encryption on all endpoint and server storage. Database TDE enforced for sensitive data stores. Keys managed in HSM or KMS.</div>
+        <div class="mappings">
+          <div class="mapping-row">
+            <span class="fw-badge fw-cis">CIS 18</span>
+            <div class="mapping-tags">
+              <span class="map-tag">CIS 3.9 – Encrypt Data on Removable</span>
+              <span class="map-tag">CIS 3.11 – Encrypt Sensitive Data</span>
+            </div>
+          </div>
+          <div class="mapping-row">
+            <span class="fw-badge fw-nist">NIST</span>
+            <div class="mapping-tags">
+              <span class="map-tag">SC-28 Protection at Rest</span>
+              <span class="map-tag">SC-12 Cryptographic Key Establishment</span>
+              <span class="map-tag">SC-13 Cryptographic Protection</span>
+            </div>
+          </div>
+          <div class="mapping-row">
+            <span class="fw-badge fw-csf">CSF</span>
+            <div class="mapping-tags">
+              <span class="map-tag">PR.DS-01</span>
+              <span class="map-tag">PR.DS-02</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="control-card">
+        <div class="card-top">
+          <div class="control-name">Encryption in Transit</div>
+          <div class="control-id">DAT-02</div>
+        </div>
+        <div class="control-desc">TLS 1.2 minimum enforced network-wide; TLS 1.3 preferred. Certificate management via internal PKI. TLS inspection at perimeter with logging.</div>
+        <div class="mappings">
+          <div class="mapping-row">
+            <span class="fw-badge fw-cis">CIS 18</span>
+            <div class="mapping-tags">
+              <span class="map-tag">CIS 3.10 – Encrypt Sensitive Data in Transit</span>
+            </div>
+          </div>
+          <div class="mapping-row">
+            <span class="fw-badge fw-nist">NIST</span>
+            <div class="mapping-tags">
+              <span class="map-tag">SC-8 Transmission Confidentiality</span>
+              <span class="map-tag">SC-8(1) Cryptographic Protection</span>
+              <span class="map-tag">SC-23 Session Authenticity</span>
+            </div>
+          </div>
+          <div class="mapping-row">
+            <span class="fw-badge fw-csf">CSF</span>
+            <div class="mapping-tags">
+              <span class="map-tag">PR.DS-02</span>
+              <span class="map-tag">PR.DS-10</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="control-card">
+        <div class="card-top">
+          <div class="control-name">Data Loss Prevention</div>
+          <div class="control-id">DAT-03</div>
+        </div>
+        <div class="control-desc">DLP policies enforced at email gateway, web proxy, and endpoint agent covering PII, financial, and IP classification labels.</div>
+        <div class="mappings">
+          <div class="mapping-row">
+            <span class="fw-badge fw-cis">CIS 18</span>
+            <div class="mapping-tags">
+              <span class="map-tag">CIS 3.1 – Establish Data Management Policy</span>
+              <span class="map-tag">CIS 3.7 – Establish Data Classification</span>
+            </div>
+          </div>
+          <div class="mapping-row">
+            <span class="fw-badge fw-nist">NIST</span>
+            <div class="mapping-tags">
+              <span class="map-tag">MP-2 Media Access</span>
+              <span class="map-tag">MP-4 Media Storage</span>
+              <span class="map-tag">SI-12 Info Management</span>
+            </div>
+          </div>
+          <div class="mapping-row">
+            <span class="fw-badge fw-csf">CSF</span>
+            <div class="mapping-tags">
+              <span class="map-tag">PR.DS-01</span>
+              <span class="map-tag">PR.DS-05</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════════
+       DOMAIN 5 — Security Monitoring  HIGH
+  ════════════════════════════════════════════════ -->
+  <section class="domain risk-high" data-risk="high">
+    <div class="domain-header">
+      <div class="domain-risk-bar"></div>
+      <div class="domain-info">
+        <div class="domain-name">Security Monitoring &amp; SIEM</div>
+        <div class="domain-desc">Log aggregation, alerting, threat detection and security operations centre capabilities</div>
+      </div>
+      <span class="domain-risk-badge">High</span>
+    </div>
+    <div class="controls-grid">
+
+      <div class="control-card">
+        <div class="card-top">
+          <div class="control-name">Centralised Log Management</div>
+          <div class="control-id">MON-01</div>
+        </div>
+        <div class="control-desc">All security-relevant log sources forwarded to SIEM. Minimum 12-month hot retention, 7-year archive. Log integrity protection via write-once storage.</div>
+        <div class="mappings">
+          <div class="mapping-row">
+            <span class="fw-badge fw-cis">CIS 18</span>
+            <div class="mapping-tags">
+              <span class="map-tag">CIS 8.1 – Establish Audit Log Mgmt</span>
+              <span class="map-tag">CIS 8.2 – Collect Audit Logs</span>
+              <span class="map-tag">CIS 8.9 – Centralise Audit Logs</span>
+            </div>
+          </div>
+          <div class="mapping-row">
+            <span class="fw-badge fw-nist">NIST</span>
+            <div class="mapping-tags">
+              <span class="map-tag">AU-2 Event Logging</span>
+              <span class="map-tag">AU-3 Content of Audit Records</span>
+              <span class="map-tag">AU-9 Protection of Audit Info</span>
+            </div>
+          </div>
+          <div class="mapping-row">
+            <span class="fw-badge fw-csf">CSF</span>
+            <div class="mapping-tags">
+              <span class="map-tag">DE.AE-03</span>
+              <span class="map-tag">DE.CM-03</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="control-card">
+        <div class="card-top">
+          <div class="control-name">SIEM Detection Rules &amp; Alerting</div>
+          <div class="control-id">MON-02</div>
+        </div>
+        <div class="control-desc">Tuned correlation rules with SLA-bound alerting (P1: 15 min, P2: 1 hr). Use-case library mapped to MITRE ATT&amp;CK. Monthly rule review cadence.</div>
+        <div class="mappings">
+          <div class="mapping-row">
+            <span class="fw-badge fw-cis">CIS 18</span>
+            <div class="mapping-tags">
+              <span class="map-tag">CIS 8.11 – Conduct Audit Log Reviews</span>
+              <span class="map-tag">CIS 13.6 – Collect Network Traffic</span>
+            </div>
+          </div>
+          <div class="mapping-row">
+            <span class="fw-badge fw-nist">NIST</span>
+            <div class="mapping-tags">
+              <span class="map-tag">AU-6 Audit Review &amp; Reporting</span>
+              <span class="map-tag">SI-4(2) Automated Monitoring Tools</span>
+              <span class="map-tag">IR-6 Incident Reporting</span>
+            </div>
+          </div>
+          <div class="mapping-row">
+            <span class="fw-badge fw-csf">CSF</span>
+            <div class="mapping-tags">
+              <span class="map-tag">DE.AE-02</span>
+              <span class="map-tag">DE.AE-06</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="control-card">
+        <div class="card-top">
+          <div class="control-name">Threat Intelligence Integration</div>
+          <div class="control-id">MON-03</div>
+        </div>
+        <div class="control-desc">IOC feeds ingested via STIX/TAXII. Threat intel enrichment applied to SIEM alerts. Sector-specific ISAC membership maintained.</div>
+        <div class="mappings">
+          <div class="mapping-row">
+            <span class="fw-badge fw-cis">CIS 18</span>
+            <div class="mapping-tags">
+              <span class="map-tag">CIS 17.6 – Establish Vulnerability Mgmt</span>
+            </div>
+          </div>
+          <div class="mapping-row">
+            <span class="fw-badge fw-nist">NIST</span>
+            <div class="mapping-tags">
+              <span class="map-tag">RA-3 Risk Assessment</span>
+              <span class="map-tag">PM-16 Threat Awareness Programme</span>
+            </div>
+          </div>
+          <div class="mapping-row">
+            <span class="fw-badge fw-csf">CSF</span>
+            <div class="mapping-tags">
+              <span class="map-tag">ID.RA-02</span>
+              <span class="map-tag">DE.AE-02</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════════
+       DOMAIN 6 — Incident Response  HIGH
+  ════════════════════════════════════════════════ -->
+  <section class="domain risk-high" data-risk="high">
+    <div class="domain-header">
+      <div class="domain-risk-bar"></div>
+      <div class="domain-info">
+        <div class="domain-name">Incident Response &amp; Recovery</div>
+        <div class="domain-desc">Incident lifecycle management, forensic readiness, tabletop exercising and business continuity</div>
+      </div>
+      <span class="domain-risk-badge">High</span>
+    </div>
+    <div class="controls-grid">
+
+      <div class="control-card">
+        <div class="card-top">
+          <div class="control-name">Incident Response Plan</div>
+          <div class="control-id">IR-01</div>
+        </div>
+        <div class="control-desc">Documented IRP covering PICERL phases with owner assignments, comms templates, legal/PR escalation paths, and regulator notification SLAs.</div>
+        <div class="mappings">
+          <div class="mapping-row">
+            <span class="fw-badge fw-cis">CIS 18</span>
+            <div class="mapping-tags">
+              <span class="map-tag">CIS 17.1 – Designate Personnel</span>
+              <span class="map-tag">CIS 17.2 – Establish IR Process</span>
+            </div>
+          </div>
+          <div class="mapping-row">
+            <span class="fw-badge fw-nist">NIST</span>
+            <div class="mapping-tags">
+              <span class="map-tag">IR-1 Policy &amp; Procedures</span>
+              <span class="map-tag">IR-8 Incident Response Plan</span>
+            </div>
+          </div>
+          <div class="mapping-row">
+            <span class="fw-badge fw-csf">CSF</span>
+            <div class="mapping-tags">
+              <span class="map-tag">RS.MA-01</span>
+              <span class="map-tag">RS.CO-01</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="control-card">
+        <div class="card-top">
+          <div class="control-name">Backup &amp; Recovery Controls</div>
+          <div class="control-id">IR-02</div>
+        </div>
+        <div class="control-desc">3-2-1 backup strategy. Immutable offsite backups. RTO/RPO tested annually. Ransomware resilience validated via isolated recovery exercises.</div>
+        <div class="mappings">
+          <div class="mapping-row">
+            <span class="fw-badge fw-cis">CIS 18</span>
+            <div class="mapping-tags">
+              <span class="map-tag">CIS 11.1 – Establish Data Recovery Process</span>
+              <span class="map-tag">CIS 11.2 – Perform Automated Backups</span>
+              <span class="map-tag">CIS 11.4 – Test Data Recovery</span>
+            </div>
+          </div>
+          <div class="mapping-row">
+            <span class="fw-badge fw-nist">NIST</span>
+            <div class="mapping-tags">
+              <span class="map-tag">CP-9 System Backup</span>
+              <span class="map-tag">CP-10 Recovery &amp; Reconstitution</span>
+            </div>
+          </div>
+          <div class="mapping-row">
+            <span class="fw-badge fw-csf">CSF</span>
+            <div class="mapping-tags">
+              <span class="map-tag">RC.RP-01</span>
+              <span class="map-tag">RC.RP-04</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════════
+       DOMAIN 7 — Cloud &amp; Application Security  MEDIUM
+  ════════════════════════════════════════════════ -->
+  <section class="domain risk-medium" data-risk="medium">
+    <div class="domain-header">
+      <div class="domain-risk-bar"></div>
+      <div class="domain-info">
+        <div class="domain-name">Cloud &amp; Application Security</div>
+        <div class="domain-desc">Cloud posture management, SAST/DAST, secrets management and secure-by-design development controls</div>
+      </div>
+      <span class="domain-risk-badge">Medium</span>
+    </div>
+    <div class="controls-grid">
+
+      <div class="control-card">
+        <div class="card-top">
+          <div class="control-name">Cloud Security Posture Management</div>
+          <div class="control-id">APP-01</div>
+        </div>
+        <div class="control-desc">CSPM tooling continuously monitors cloud configurations against CIS Cloud Benchmarks. Critical misconfigurations auto-remediated or alerted within 1 hour.</div>
+        <div class="mappings">
+          <div class="mapping-row">
+            <span class="fw-badge fw-cis">CIS 18</span>
+            <div class="mapping-tags">
+              <span class="map-tag">CIS 4.1 – Establish Secure Config</span>
+              <span class="map-tag">CIS 16.1 – Establish App Security Programme</span>
+            </div>
+          </div>
+          <div class="mapping-row">
+            <span class="fw-badge fw-nist">NIST</span>
+            <div class="mapping-tags">
+              <span class="map-tag">CM-8 System Component Inventory</span>
+              <span class="map-tag">RA-5 Vulnerability Monitoring</span>
+            </div>
+          </div>
+          <div class="mapping-row">
+            <span class="fw-badge fw-csf">CSF</span>
+            <div class="mapping-tags">
+              <span class="map-tag">ID.AM-08</span>
+              <span class="map-tag">PR.PS-04</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="control-card">
+        <div class="card-top">
+          <div class="control-name">Secure Software Development Lifecycle</div>
+          <div class="control-id">APP-02</div>
+        </div>
+        <div class="control-desc">SAST integrated in CI/CD pipeline. DAST against staging environments. SCA for open-source dependency CVEs. Pen test annual minimum for internet-facing apps.</div>
+        <div class="mappings">
+          <div class="mapping-row">
+            <span class="fw-badge fw-cis">CIS 18</span>
+            <div class="mapping-tags">
+              <span class="map-tag">CIS 16.2 – Establish Secure Coding Practices</span>
+              <span class="map-tag">CIS 16.4 – Establish Secure App Design</span>
+            </div>
+          </div>
+          <div class="mapping-row">
+            <span class="fw-badge fw-nist">NIST</span>
+            <div class="mapping-tags">
+              <span class="map-tag">SA-11 Developer Testing</span>
+              <span class="map-tag">SA-15 Development Process</span>
+              <span class="map-tag">SA-17 Developer Architecture</span>
+            </div>
+          </div>
+          <div class="mapping-row">
+            <span class="fw-badge fw-csf">CSF</span>
+            <div class="mapping-tags">
+              <span class="map-tag">PR.PS-04</span>
+              <span class="map-tag">ID.RA-01</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="control-card">
+        <div class="card-top">
+          <div class="control-name">Secrets &amp; Certificate Management</div>
+          <div class="control-id">APP-03</div>
+        </div>
+        <div class="control-desc">No hard-coded credentials in source or config. All secrets managed via vault solution. Certificate auto-rotation enforced. Scan CI/CD for secret leakage.</div>
+        <div class="mappings">
+          <div class="mapping-row">
+            <span class="fw-badge fw-cis">CIS 18</span>
+            <div class="mapping-tags">
+              <span class="map-tag">CIS 3.11 – Encrypt Sensitive Data</span>
+              <span class="map-tag">CIS 4.9 – Configure Trusted DNS</span>
+            </div>
+          </div>
+          <div class="mapping-row">
+            <span class="fw-badge fw-nist">NIST</span>
+            <div class="mapping-tags">
+              <span class="map-tag">IA-5 Authenticator Management</span>
+              <span class="map-tag">SC-12 Key Establishment</span>
+            </div>
+          </div>
+          <div class="mapping-row">
+            <span class="fw-badge fw-csf">CSF</span>
+            <div class="mapping-tags">
+              <span class="map-tag">PR.AA-03</span>
+              <span class="map-tag">PR.DS-01</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="control-card">
+        <div class="card-top">
+          <div class="control-name">API Security Controls</div>
+          <div class="control-id">APP-04</div>
+        </div>
+        <div class="control-desc">API gateway with rate limiting, authentication enforcement, and input validation. OWASP API Top-10 tested at release. Deprecated API sunset policy enforced.</div>
+        <div class="mappings">
+          <div class="mapping-row">
+            <span class="fw-badge fw-cis">CIS 18</span>
+            <div class="mapping-tags">
+              <span class="map-tag">CIS 16.3 – Perform App Penetration Testing</span>
+            </div>
+          </div>
+          <div class="mapping-row">
+            <span class="fw-badge fw-nist">NIST</span>
+            <div class="mapping-tags">
+              <span class="map-tag">SC-7 Boundary Protection</span>
+              <span class="map-tag">SA-11(1) Static Code Analysis</span>
+              <span class="map-tag">SI-10 Info Input Validation</span>
+            </div>
+          </div>
+          <div class="mapping-row">
+            <span class="fw-badge fw-csf">CSF</span>
+            <div class="mapping-tags">
+              <span class="map-tag">PR.PS-06</span>
+              <span class="map-tag">DE.CM-09</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════════
+       DOMAIN 8 — Governance, Risk &amp; Compliance  MEDIUM / LOW
+  ════════════════════════════════════════════════ -->
+  <section class="domain risk-medium" data-risk="medium">
+    <div class="domain-header">
+      <div class="domain-risk-bar"></div>
+      <div class="domain-info">
+        <div class="domain-name">Governance, Risk &amp; Compliance</div>
+        <div class="domain-desc">Policy framework, risk register, third-party assurance, security awareness and audit readiness</div>
+      </div>
+      <span class="domain-risk-badge">Medium</span>
+    </div>
+    <div class="controls-grid">
+
+      <div class="control-card">
+        <div class="card-top">
+          <div class="control-name">Information Security Policy Framework</div>
+          <div class="control-id">GRC-01</div>
+        </div>
+        <div class="control-desc">Board-approved ISMS policy suite reviewed annually. Policy hierarchy: Tier 1 Policy → Tier 2 Standard → Tier 3 Procedure. Exception process documented.</div>
+        <div class="mappings">
+          <div class="mapping-row">
+            <span class="fw-badge fw-cis">CIS 18</span>
+            <div class="mapping-tags">
+              <span class="map-tag">CIS 1.1 – Establish Asset Inventory</span>
+              <span class="map-tag">CIS 18.1 – Establish Security Awareness Prog</span>
+            </div>
+          </div>
+          <div class="mapping-row">
+            <span class="fw-badge fw-nist">NIST</span>
+            <div class="mapping-tags">
+              <span class="map-tag">PL-1 Policy &amp; Procedures</span>
+              <span class="map-tag">PM-1 Info Security Programme Plan</span>
+              <span class="map-tag">PM-9 Risk Management Strategy</span>
+            </div>
+          </div>
+          <div class="mapping-row">
+            <span class="fw-badge fw-csf">CSF</span>
+            <div class="mapping-tags">
+              <span class="map-tag">GV.OC-01</span>
+              <span class="map-tag">GV.RM-01</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="control-card">
+        <div class="card-top">
+          <div class="control-name">Third-Party Risk Management</div>
+          <div class="control-id">GRC-02</div>
+        </div>
+        <div class="control-desc">Supplier risk tiering with commensurate due diligence. Critical suppliers assessed annually (questionnaire + evidence). Right-to-audit clause in contracts.</div>
+        <div class="mappings">
+          <div class="mapping-row">
+            <span class="fw-badge fw-cis">CIS 18</span>
+            <div class="mapping-tags">
+              <span class="map-tag">CIS 15.1 – Establish Secure Comms Policy</span>
+              <span class="map-tag">CIS 15.2 – Establish Supply Chain Policy</span>
+            </div>
+          </div>
+          <div class="mapping-row">
+            <span class="fw-badge fw-nist">NIST</span>
+            <div class="mapping-tags">
+              <span class="map-tag">SR-1 Supply Chain Risk Policy</span>
+              <span class="map-tag">SR-3 Supply Chain Controls</span>
+              <span class="map-tag">SA-9 External System Services</span>
+            </div>
+          </div>
+          <div class="mapping-row">
+            <span class="fw-badge fw-csf">CSF</span>
+            <div class="mapping-tags">
+              <span class="map-tag">GV.SC-01</span>
+              <span class="map-tag">ID.AM-08</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="control-card" data-risk="low">
+        <div class="card-top">
+          <div class="control-name">Security Awareness Training</div>
+          <div class="control-id">GRC-03</div>
+        </div>
+        <div class="control-desc">Annual mandatory training for all staff. Role-based modules for developers, admins, and executives. Phishing simulation quarterly with targeted remediation.</div>
+        <div class="mappings">
+          <div class="mapping-row">
+            <span class="fw-badge fw-cis">CIS 18</span>
+            <div class="mapping-tags">
+              <span class="map-tag">CIS 14.1 – Establish Security Awareness Prog</span>
+              <span class="map-tag">CIS 14.2 – Train Workforce on Auth Best Practices</span>
+              <span class="map-tag">CIS 14.6 – Train Workforce on Phishing</span>
+            </div>
+          </div>
+          <div class="mapping-row">
+            <span class="fw-badge fw-nist">NIST</span>
+            <div class="mapping-tags">
+              <span class="map-tag">AT-2 Literacy Training</span>
+              <span class="map-tag">AT-3 Role-based Training</span>
+            </div>
+          </div>
+          <div class="mapping-row">
+            <span class="fw-badge fw-csf">CSF</span>
+            <div class="mapping-tags">
+              <span class="map-tag">PR.AT-01</span>
+              <span class="map-tag">PR.AT-02</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="control-card" data-risk="low">
+        <div class="card-top">
+          <div class="control-name">Audit &amp; Compliance Readiness</div>
+          <div class="control-id">GRC-04</div>
+        </div>
+        <div class="control-desc">Continuous control monitoring with evidence repository. Gap assessments against CIS 18 IG2, ISO 27001, and SOC 2. Internal audit schedule aligned to risk register.</div>
+        <div class="mappings">
+          <div class="mapping-row">
+            <span class="fw-badge fw-cis">CIS 18</span>
+            <div class="mapping-tags">
+              <span class="map-tag">CIS 18.5 – Perform Penetration Tests</span>
+            </div>
+          </div>
+          <div class="mapping-row">
+            <span class="fw-badge fw-nist">NIST</span>
+            <div class="mapping-tags">
+              <span class="map-tag">CA-2 Control Assessments</span>
+              <span class="map-tag">CA-7 Continuous Monitoring</span>
+              <span class="map-tag">PM-14 Testing &amp; Evaluation</span>
+            </div>
+          </div>
+          <div class="mapping-row">
+            <span class="fw-badge fw-csf">CSF</span>
+            <div class="mapping-tags">
+              <span class="map-tag">GV.RM-04</span>
+              <span class="map-tag">ID.IM-02</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="footer-text">Security Architecture Control Mapping Framework · CIS Controls v8 · NIST SP 800-53 Rev 5 · NIST CSF 2.0</div>
+  <div class="footer-badges">
+    <span class="footer-badge">CIS v8</span>
+    <span class="footer-badge">NIST 800-53 r5</span>
+    <span class="footer-badge">CSF 2.0</span>
+  </div>
+</footer>
+
+<script>
+  const riskBtns = ['all','critical','high','medium','low'];
+  let activeRisk = 'all';
+  let activeFramework = null;
+
+  function filterRisk(risk, btn) {
+    activeRisk = risk;
+    document.querySelectorAll('.filter-btn[data-group="risk"]').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    applyFilters();
+  }
+
+  function filterFramework(fw, btn) {
+    if (activeFramework === fw) {
+      activeFramework = null;
+      btn.classList.remove('active');
+    } else {
+      document.querySelectorAll('.filter-btn[data-group="fw"]').forEach(b => b.classList.remove('active'));
+      activeFramework = fw;
+      btn.classList.add('active');
+    }
+    applyFilters();
+  }
+
+  function applyFilters() {
+    /* ── Risk: show/hide entire domain sections ── */
+    document.querySelectorAll('.domain').forEach(domain => {
+      const match = activeRisk === 'all' || domain.dataset.risk === activeRisk;
+      domain.classList.toggle('hidden', !match);
+    });
+
+    /* ── Framework: dim non-selected mapping rows, highlight selected ── */
+    document.querySelectorAll('.mapping-row').forEach(row => {
+      if (!activeFramework) {
+        row.classList.remove('fw-dim');
+        row.classList.remove('fw-highlight');
+      } else {
+        const badge = row.querySelector('.fw-badge');
+        const matches = badge && badge.classList.contains('fw-' + activeFramework);
+        row.classList.toggle('fw-dim', !matches);
+        row.classList.toggle('fw-highlight', !!matches);
+      }
+    });
+
+    /* ── Framework: also highlight the card border if its framework is active ── */
+    document.querySelectorAll('.control-card').forEach(card => {
+      card.classList.toggle('fw-focused', !!activeFramework);
+    });
+  }
+</script>
+</body>
+</html>
