@@ -298,6 +298,147 @@ PCI DSS Requirement 1 (Network Security Controls) maps directly to the NET domai
 
 ---
 
+## NIST AI RMF Overlay
+
+### Why AI Risk Management Sits on Top of This Framework
+
+This control mapping framework covers the security architecture of a system — the firewall, the identity layer, the monitoring stack, the data controls. That remains the necessary foundation regardless of what is running on top of it. When AI systems are introduced — whether as components within the architecture (an ML-based threat detection engine, an AI-assisted SIEM, an automated response system) or as targets the architecture is protecting — a second risk management layer is needed that the existing CIS/NIST/CSF controls do not fully address.
+
+NIST has published a suite of instruments that form this second layer. They do not replace the architecture controls in this document; they sit above them, adding AI-specific risk categories, governance requirements, and lifecycle management obligations that conventional security controls were not designed to handle.
+
+```
+┌──────────────────────────────────────────────────────────────┐
+│              NIST AI Governance Layer                        │
+│  AI RMF 1.0 (GOVERN · MAP · MEASURE · MANAGE)               │
+│  AI 600-1 Generative AI Profile (12 risk categories)        │
+│  NIST IR 8596 Cyber AI Profile (Secure · Defend · Thwart)   │
+└──────────────────────────┬───────────────────────────────────┘
+                           │ informs and extends
+┌──────────────────────────▼───────────────────────────────────┐
+│        This Framework — Security Architecture Controls       │
+│  CIS 18 · NIST SP 800-53 Rev 5 · NIST CSF 2.0               │
+│  IAM · NET · EP · DAT · MON · IR · APP · GRC                 │
+└──────────────────────────────────────────────────────────────┘
+```
+
+### The NIST AI Governance Instruments
+
+#### NIST AI RMF 1.0 (NIST AI 100-1)
+
+Released January 2023. The base framework for managing risk across the full AI system lifecycle from design through deployment and retirement. Organised around four functions:
+
+| Function | Purpose | Relationship to this framework |
+|---|---|---|
+| **GOVERN** | Establish AI risk culture, accountability, policies, and workforce readiness | Extends the GRC domain — adds AI-specific policy requirements, board-level AI risk accountability, and AI incident response obligations |
+| **MAP** | Identify and classify AI risks in context — what could go wrong, to whom, under what conditions | Adds a pre-deployment risk identification step that sits above the architecture-level controls; feeds into risk tier assignments |
+| **MEASURE** | Evaluate AI risks using quantitative and qualitative methods — bias testing, robustness evaluation, explainability assessment | Extends MON — traditional SIEM monitoring does not capture model drift, prediction confidence, or adversarial input patterns |
+| **MANAGE** | Prioritise and treat AI risks; implement response and recovery plans for AI-specific incidents | Extends IR — incident response plans must account for AI-specific failure modes (poisoning, model corruption, hallucination-driven decisions) |
+
+The AI RMF defines seven trustworthy AI characteristics — valid and reliable, safe, secure and resilient, explainable and interpretable, privacy-enhanced, fair with managed bias, and accountable and transparent — each of which implies specific controls that partially overlap with and partially extend beyond the architecture controls in this document.
+
+#### NIST AI 600-1 — Generative AI Profile
+
+Published 2024. Extends the base AI RMF to address the specific risk surface of large language models, multimodal systems, and generative AI. Defines 12 risk categories and maps over 200 specific actions to the GOVERN/MAP/MEASURE/MANAGE functions.
+
+| AI 600-1 Risk Category | Architecture Domain Most Affected | Gap Not Covered by Existing Controls |
+|---|---|---|
+| Data poisoning | DAT, MON | Training data integrity — no equivalent in DAT-01/02/03 |
+| Model theft via query exploitation | APP, MON | API rate limiting (APP-04) partially addresses this but not model extraction specifically |
+| Prompt injection | APP | SI-10 (input validation) is a partial analogue but was not designed for prompt-based attack surfaces |
+| Harmful content generation | GRC | No current control — requires AI-specific output filtering and monitoring |
+| Hallucination and confabulation | MON, IR | SIEM alerting (MON-02) cannot detect model-level accuracy failures |
+| Supply chain compromise of model components | GRC, APP | GRC-02 (third-party risk) covers vendors but not model weights, tokenisers, and fine-tuning data |
+| Privacy violations from training data | DAT | DAT-03 (DLP) does not address training data minimisation or membership inference attacks |
+| Intellectual property exposure | DAT, GRC | No current control maps to AI output IP risk |
+| Overreliance and automation bias | GRC | Awareness training (GRC-03) does not address AI-specific human oversight requirements |
+| Transparency and accountability gaps | GRC | GRC-01 policy framework does not mandate AI model documentation or explainability |
+| Cybersecurity vulnerabilities specific to AI | APP, NET | Partially covered — adversarial robustness testing is not in APP-02 scope |
+| Environmental and resource risks | GRC | Out of scope for this framework |
+
+#### NIST IR 8596 — Cyber AI Profile (Preliminary Draft, December 2025)
+
+The most directly relevant document for organisations combining AI deployment with a NIST CSF 2.0 control framework. NIST IR 8596 maps NIST CSF 2.0 onto three AI-specific domains: securing AI systems, using AI to enhance cyber defence, and defending against AI-enabled cyberattacks. It is structured around the same six CSF 2.0 Functions used in this mapping framework (Govern, Identify, Protect, Detect, Respond, Recover), which means its requirements slot directly into the CSF column of every control card here.
+
+The Cyber AI Profile applies CSF 2.0 outcomes to AI-related cybersecurity scenarios, helping organisations integrate AI-specific cybersecurity considerations into existing cyber risk management programmes. NIST envisions CSF 2.0, the AI RMF, and the Cyber AI Profile being used together rather than as alternatives.
+
+The profile organises guidance around three Focus Areas:
+
+**Secure** — protecting AI systems from attacks. This covers data poisoning against training datasets, model theft via repeated query exploitation, adversarial machine learning inputs, and supply chain compromises propagating through external model components. Maps primarily onto the DAT, APP, and NET architecture domains.
+
+**Defend** — using AI capabilities to enhance cybersecurity detection and response. This is where AI-assisted SIEM, ML-based anomaly detection, and automated threat hunting sit. Maps onto MON and IR. It also creates new governance requirements — an AI-assisted detection system introduces its own failure modes (false positive storms, model drift under adversarial conditions) that must be monitored and managed.
+
+**Thwart** — defending against AI-enabled attacks targeting the organisation. AI-generated phishing, deepfake-based social engineering, AI-assisted reconnaissance, and automated vulnerability exploitation all require updated controls in the IAM, EP, and MON domains that the existing CIS/NIST/CSF references do not fully address.
+
+#### COSAiS — Control Overlays for Securing AI Systems
+
+A companion project to NIST IR 8596 that is producing formal SP 800-53 control overlays specifically for AI systems. SP 800-53 controls are being addressed separately through the COSAiS overlays project, with an initial public draft of the Cyber AI Profile planned for release in 2026. When published, COSAiS overlays will add AI-specific enhancements and additional controls to the NIST 800-53 column of this framework — most significantly in the SA (System and Services Acquisition), SR (Supply Chain Risk Management), SI (System and Information Integrity), and AC (Access Control) families.
+
+---
+
+### How the AI RMF Functions Map to Architecture Domains
+
+The table below shows how AI RMF functions (rows) interact with the architecture domains in this framework (columns). A filled cell indicates the AI RMF function places material new obligations on that domain beyond what the existing CIS/NIST/CSF controls cover. A partial cell indicates the existing controls provide a foundation but require AI-specific extension.
+
+```
+                    IAM  NET  EP   DAT  MON  IR   APP  GRC
+                    ─── ─── ─── ─── ─── ─── ─── ───
+GOVERN               ·    ·    ·    ·    ·    ·    ·   ███
+MAP                  ▪    ▪    ▪    ▪    ▪    ▪   ▪   ███
+MEASURE              ·    ·    ·    ▪   ███   ▪   ▪    ▪
+MANAGE               ▪    ▪    ▪    ▪   ▪   ███   ▪    ▪
+
+Secure (IR 8596)     ·   ███   ▪   ███   ▪    ·  ███   ▪
+Defend (IR 8596)     ·    ▪    ▪    ·   ███  ███  ▪    ▪
+Thwart (IR 8596)    ███  ███  ███   ·   ███   ▪   ▪    ▪
+
+███ Primary obligation    ▪ Extension required    · Existing controls sufficient
+```
+
+---
+
+### Practical Overlay — Control-Level Gaps
+
+The following highlights where specific architecture controls in this framework require extension when AI systems are in scope.
+
+**IAM domain** — IAM-02 (Privileged Access Management) does not address access controls for AI model training infrastructure, inference endpoints, or model registries. AI RMF GOVERN and the Thwart Focus Area both require these to be classified and access-controlled equivalent to Tier-1 assets. IAM-03 (Directory Services Hardening) should extend to cover service accounts used by AI pipelines and automated inference systems.
+
+**NET domain** — NET-03 (IDS/IPS) requires extension under the Thwart Focus Area. AI-generated attack traffic may evade signature-based detection and requires behavioural baseline monitoring trained on normal network patterns. The Defend Focus Area also requires that any AI-assisted detection system running in-line with network traffic is itself subject to adversarial robustness testing — a new obligation not present in the existing NET controls.
+
+**DAT domain** — DAT-01 and DAT-02 cover encryption of data at rest and in transit but do not address training data integrity, lineage tracking, or data minimisation requirements specific to AI. AI RMF MAP requires an organisation to document the provenance and quality of training data as a risk management input. COSAiS overlays are expected to add formal requirements in the MP (Media Protection) and SI families that extend DAT-03.
+
+**MON domain** — The most significant gap. MON-01/02/03 cover log management, SIEM alerting, and threat intelligence for conventional system behaviour. The AI RMF MEASURE function adds a parallel monitoring obligation for AI-specific signals: model confidence distributions, prediction drift, input anomaly patterns, and output quality metrics. These cannot be captured by conventional SIEM rules and require dedicated ML observability tooling. Under IR 8596's Defend Focus Area, if AI is used to power the SIEM itself, the detection system must be monitored for model-level failures in addition to the infrastructure-level failures MON covers today.
+
+**APP domain** — APP-02 (SSDLC) covers SAST, DAST, and SCA for conventional software. AI 600-1 and IR 8596 both require that AI model components — weights, tokenisers, embeddings, fine-tuning datasets — are subject to equivalent supply chain scrutiny. APP-03 (Secrets Management) should extend to cover API keys for third-party model providers. APP-04 (API Security) requires additional controls for inference endpoints including prompt injection protection, output filtering, and rate limiting calibrated to model extraction risk rather than just conventional abuse thresholds.
+
+**GRC domain** — The most structurally impacted domain. AI RMF GOVERN adds obligations that have no current home in GRC-01/02/03/04: board-level AI risk accountability, an AI system inventory, AI-specific incident response procedures, AI use policy, human oversight requirements for high-stakes AI decisions, and model documentation standards. GRC-02 (Third-Party Risk Management) must extend to cover third-party AI model providers, foundation model vendors, and AI-as-a-service APIs — these introduce model-level supply chain risks that the current vendor questionnaire approach does not assess.
+
+---
+
+### Current State of the Ecosystem (June 2026)
+
+The AI RMF governance layer is still maturing. Organisations implementing this framework should be aware of the following timeline:
+
+| Document | Status | Implication |
+|---|---|---|
+| NIST AI RMF 1.0 (AI 100-1) | Published January 2023. March 2025 update addressed GenAI, supply chain, and third-party model assessment | Stable — implement now |
+| NIST AI 600-1 Generative AI Profile | Published 2024 | Stable — apply when LLMs or generative AI are in scope |
+| NIST IR 8596 Cyber AI Profile | Preliminary draft December 2025; public comment closed January 2026; initial public draft expected mid-2026 | Draft — monitor for final publication; implement Secure/Defend/Thwart structure now as it is unlikely to change materially |
+| COSAiS — SP 800-53 AI Overlays | Discussion draft released alongside IR 8596; initial public draft expected 2026 | Pre-release — the control families affected (SA, SR, SI, AC, MP) are known; begin gap analysis against those families now |
+| AI RMF Critical Infrastructure Profile | Concept note released April 7, 2026 | Early stage — relevant for OT/ICS environments and critical national infrastructure operators |
+| AI Agent Interoperability Profile | Announced February 2026 via CAISI; planned Q4 2026 | Not yet available — relevant for agentic AI deployments where autonomous systems take consequential actions |
+
+NIST's AI governance ecosystem is expanding on multiple fronts — RMF guidance addenda, expanded profiles for specific use cases, the Cyber AI Profile finalisation, and the SP 800-53 Control Overlays for AI are all expected through 2026. Organisations should treat the AI RMF layer as a living overlay that will require annual review against new NIST publications rather than a one-time implementation.
+
+---
+
+### Adding AI RMF References to the HTML Framework
+
+When the COSAiS overlays and final IR 8596 are published, the HTML document can be extended to include a fourth framework column. In the interim, AI RMF references can be added as a fourth `mapping-row` using the extension approach described in the Extending the Framework section. The suggested badge identifier is `ai-rmf` with a distinct colour (amber is recommended as it is not currently used for any framework badge).
+
+The AI RMF subcategory notation follows the pattern `FUNCTION-CATEGORY-NN` — for example, `GOVERN-6.2` (AI risk management policy) or `MANAGE-4.1` (AI incident response). IR 8596 uses the CSF 2.0 notation with an AI qualifier — for example, `PR.AA-01 [AI: model access control]`.
+
+---
+
 ## Known Limitations
 
 **Coverage is representative, not exhaustive.** The 32 controls documented here represent the primary architecture-level controls. Framework catalogues contain hundreds of individual control references; this document surfaces the most directly relevant mappings rather than attempting complete coverage. Organisations with specific compliance obligations should validate mappings against the authoritative framework publications.
@@ -331,10 +472,23 @@ The HTML file embeds all styles and JavaScript inline. It requires no build step
 
 ## References
 
+**Core frameworks**
 - CIS Controls v8: https://www.cisecurity.org/controls/v8
 - NIST SP 800-53 Rev 5: https://csrc.nist.gov/publications/detail/sp/800-53/rev-5/final
 - NIST Cybersecurity Framework 2.0: https://www.nist.gov/cyberframework
 - NIST SP 800-53 to CSF mapping: https://csrc.nist.gov/projects/cprt/catalog
 - CIS Controls to NIST CSF mapping: https://www.cisecurity.org/insights/white-papers/cis-controls-and-nist-csf-mapping
+
+**AI risk management**
+- NIST AI RMF 1.0 (AI 100-1): https://nvlpubs.nist.gov/nistpubs/ai/nist.ai.100-1.pdf
+- NIST AI RMF Playbook: https://airc.nist.gov/Docs/1
+- NIST AI 600-1 Generative AI Profile: https://airc.nist.gov/Docs/2
+- NIST IR 8596 Cyber AI Profile (preliminary draft): https://csrc.nist.gov/pubs/ir/8596/iprd
+- NIST AI Resource Center: https://airc.nist.gov
+- COSAiS project page (NCCoE): https://www.nccoe.nist.gov/projects/cyber-ai-profile
+- AI RMF Critical Infrastructure Profile concept note (April 2026): https://www.nist.gov/itl/ai-risk-management-framework
+
+**Audit and compliance**
 - PCI DSS v4.0: https://www.pcisecuritystandards.org/document_library
 - ISO/IEC 27001:2022: https://www.iso.org/standard/27001
+- ISO/IEC 42001 AI Management System Standard: https://www.iso.org/standard/81230.html
