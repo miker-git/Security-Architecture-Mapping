@@ -40,6 +40,10 @@
     --nist-dim: rgba(157,114,232,0.12);
     --csf: #44c0b4;
     --csf-dim: rgba(68,192,180,0.12);
+    --armf: #e0a94a;
+    --armf-dim: rgba(224,169,74,0.12);
+    /* AI gap indicator */
+    --gap-border: rgba(224,169,74,0.30);
   }
 
   * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -369,6 +373,7 @@
   .fw-cis  { background: var(--cis-dim);  color: var(--cis);  border: 1px solid rgba(91,141,238,0.25); }
   .fw-nist { background: var(--nist-dim); color: var(--nist); border: 1px solid rgba(157,114,232,0.25); }
   .fw-csf  { background: var(--csf-dim);  color: var(--csf);  border: 1px solid rgba(68,192,180,0.25); }
+  .fw-armf { background: var(--armf-dim); color: var(--armf); border: 1px solid rgba(224,169,74,0.25); }
 
   .mapping-tags {
     display: flex;
@@ -449,6 +454,9 @@
     border-color: var(--border-strong);
   }
   .control-card.fw-focused { border-color: var(--border-strong); }
+  .ai-gap-note { font-family: var(--font-mono); font-size: 10px; color: var(--armf); background: var(--armf-dim); border: 1px solid var(--gap-border); border-radius: 4px; padding: 4px 8px; margin-top: 8px; line-height: 1.4; }
+  .ai-gap-note::before { content: "⚑ gap — "; opacity: 0.7; }
+  .domain-ai-badge { font-family: var(--font-mono); font-size: 9px; letter-spacing: 0.1em; text-transform: uppercase; padding: 3px 8px; border-radius: 20px; background: var(--armf-dim); color: var(--armf); border: 1px solid rgba(224,169,74,0.25); margin-left: 8px; }
 
   /* ── Footer ── */
   footer {
@@ -489,8 +497,8 @@
   <div class="header-top">
     <div>
       <div class="header-eyebrow">Security Architecture — Control Mapping Framework</div>
-      <h1>Architecture Controls <span>→ CIS 18 · NIST SP 800-53 · NIST CSF</span></h1>
-      <div class="header-meta">v1.0 · 2026 · 8 Domains · 32 Controls</div>
+      <h1>Architecture Controls <span>→ CIS 18 · NIST SP 800-53 · NIST CSF · AI RMF</span></h1>
+      <div class="header-meta">v2.0 · 2026 · 9 Domains · 32 Controls + AI Overlay</div>
     </div>
     <div class="legend">
       <div class="legend-group">
@@ -508,6 +516,7 @@
           <div class="legend-item"><div class="legend-bar" style="background:var(--cis)"></div>CIS 18</div>
           <div class="legend-item"><div class="legend-bar" style="background:var(--nist)"></div>NIST 800-53</div>
           <div class="legend-item"><div class="legend-bar" style="background:var(--csf)"></div>NIST CSF</div>
+          <div class="legend-item"><div class="legend-bar" style="background:var(--armf)"></div>AI RMF</div>
         </div>
       </div>
     </div>
@@ -526,6 +535,9 @@
   <button class="filter-btn" data-group="fw" onclick="filterFramework('cis', this)">CIS 18</button>
   <button class="filter-btn" data-group="fw" onclick="filterFramework('nist', this)">NIST 800-53</button>
   <button class="filter-btn" data-group="fw" onclick="filterFramework('csf', this)">NIST CSF</button>
+  <button class="filter-btn" data-group="fw" onclick="filterFramework('armf', this)">AI RMF</button>
+  <div class="sep"></div>
+  <button class="filter-btn" data-group="gap" onclick="filterGaps(this)">AI Gaps Only</button>
 </div>
 
 <main>
@@ -540,6 +552,7 @@
     <div class="stat"><div class="stat-num" style="color:var(--cis)">18</div><div class="stat-label">CIS Controls</div></div>
     <div class="stat"><div class="stat-num" style="color:var(--nist)">53</div><div class="stat-label">NIST Families</div></div>
     <div class="stat"><div class="stat-num" style="color:var(--csf)">6</div><div class="stat-label">CSF Functions</div></div>
+    <div class="stat"><div class="stat-num" style="color:var(--armf)">4</div><div class="stat-label">AI RMF Functions</div></div>
   </div>
 
   <!-- ═══════════════════════════════════════════════
@@ -585,7 +598,15 @@
               <span class="map-tag">PR.AA-01</span>
               <span class="map-tag">PR.AA-02</span>
             </div>
+          
+          <div class="mapping-row">
+            <span class="fw-badge fw-armf">AI RMF</span>
+            <div class="mapping-tags">
+              <span class="map-tag">GOVERN-6.1 · MANAGE-4.1</span>
+            </div>
           </div>
+          <div class="ai-gap-note" data-gap="true">Extend: AI service accounts need MFA — model API keys treated as Tier-0 credentials</div>
+        </div>
         </div>
       </div>
 
@@ -617,7 +638,15 @@
               <span class="map-tag">PR.AA-05</span>
               <span class="map-tag">PR.AA-06</span>
             </div>
+          
+          <div class="mapping-row">
+            <span class="fw-badge fw-armf">AI RMF</span>
+            <div class="mapping-tags">
+              <span class="map-tag">GOVERN-6.2 · MAP-1.5</span>
+            </div>
           </div>
+          <div class="ai-gap-note" data-gap="true">Extend: AI pipeline service accounts and inference endpoint access require JIT scoping</div>
+        </div>
         </div>
       </div>
 
@@ -649,7 +678,14 @@
               <span class="map-tag">PR.AA-01</span>
               <span class="map-tag">PR.IR-01</span>
             </div>
+          
+          <div class="mapping-row">
+            <span class="fw-badge fw-armf">AI RMF</span>
+            <div class="mapping-tags">
+              <span class="map-tag">GOVERN-6.1 · MAP-1.5</span>
+            </div>
           </div>
+        </div>
         </div>
       </div>
 
@@ -699,7 +735,15 @@
               <span class="map-tag">PR.IR-01</span>
               <span class="map-tag">DE.CM-01</span>
             </div>
+          
+          <div class="mapping-row">
+            <span class="fw-badge fw-armf">AI RMF</span>
+            <div class="mapping-tags">
+              <span class="map-tag">GOVERN-6.2 · MAP-2.2 · IR 8596 Thwart</span>
+            </div>
           </div>
+          <div class="ai-gap-note" data-gap="true">Extend: AI-generated attack traffic may evade signature detection — behavioural baselining required</div>
+        </div>
         </div>
       </div>
 
@@ -730,7 +774,15 @@
               <span class="map-tag">PR.IR-01</span>
               <span class="map-tag">PR.IR-02</span>
             </div>
+          
+          <div class="mapping-row">
+            <span class="fw-badge fw-armf">AI RMF</span>
+            <div class="mapping-tags">
+              <span class="map-tag">MAP-2.2 · IR 8596 Secure</span>
+            </div>
           </div>
+          <div class="ai-gap-note" data-gap="true">Extend: AI training infrastructure and inference endpoints require zone isolation equivalent to Tier-1 assets</div>
+        </div>
         </div>
       </div>
 
@@ -761,7 +813,15 @@
               <span class="map-tag">DE.CM-01</span>
               <span class="map-tag">DE.CM-03</span>
             </div>
+          
+          <div class="mapping-row">
+            <span class="fw-badge fw-armf">AI RMF</span>
+            <div class="mapping-tags">
+              <span class="map-tag">MEASURE-2.6 · IR 8596 Defend/Thwart</span>
+            </div>
           </div>
+          <div class="ai-gap-note" data-gap="true">Extend: AI-assisted IDS itself must be monitored for model drift and adversarial evasion</div>
+        </div>
         </div>
       </div>
 
@@ -809,7 +869,14 @@
               <span class="map-tag">DE.CM-09</span>
               <span class="map-tag">RS.MI-02</span>
             </div>
+          
+          <div class="mapping-row">
+            <span class="fw-badge fw-armf">AI RMF</span>
+            <div class="mapping-tags">
+              <span class="map-tag">MANAGE-4.2 · IR 8596 Defend</span>
+            </div>
           </div>
+        </div>
         </div>
       </div>
 
@@ -841,7 +908,15 @@
               <span class="map-tag">ID.RA-01</span>
               <span class="map-tag">PR.MA-01</span>
             </div>
+          
+          <div class="mapping-row">
+            <span class="fw-badge fw-armf">AI RMF</span>
+            <div class="mapping-tags">
+              <span class="map-tag">MAP-2.3 · MEASURE-2.5</span>
+            </div>
           </div>
+          <div class="ai-gap-note" data-gap="true">Gap: AI model components — weights, tokenisers, embeddings — have no equivalent patch/CVE tracking process</div>
+        </div>
         </div>
       </div>
 
@@ -873,7 +948,14 @@
               <span class="map-tag">PR.PS-01</span>
               <span class="map-tag">PR.PS-02</span>
             </div>
+          
+          <div class="mapping-row">
+            <span class="fw-badge fw-armf">AI RMF</span>
+            <div class="mapping-tags">
+              <span class="map-tag">MAP-2.2 · GOVERN-6.2</span>
+            </div>
           </div>
+        </div>
         </div>
       </div>
 
@@ -905,7 +987,14 @@
               <span class="map-tag">PR.PS-01</span>
               <span class="map-tag">DE.CM-09</span>
             </div>
+          
+          <div class="mapping-row">
+            <span class="fw-badge fw-armf">AI RMF</span>
+            <div class="mapping-tags">
+              <span class="map-tag">MAP-2.2 · IR 8596 Secure</span>
+            </div>
           </div>
+        </div>
         </div>
       </div>
 
@@ -954,7 +1043,15 @@
               <span class="map-tag">PR.DS-01</span>
               <span class="map-tag">PR.DS-02</span>
             </div>
+          
+          <div class="mapping-row">
+            <span class="fw-badge fw-armf">AI RMF</span>
+            <div class="mapping-tags">
+              <span class="map-tag">GOVERN-6.2 · MAP-2.3 · AI 600-1 DP</span>
+            </div>
           </div>
+          <div class="ai-gap-note" data-gap="true">Gap: Training data integrity and lineage tracking not covered — data poisoning requires separate control</div>
+        </div>
         </div>
       </div>
 
@@ -985,7 +1082,14 @@
               <span class="map-tag">PR.DS-02</span>
               <span class="map-tag">PR.DS-10</span>
             </div>
+          
+          <div class="mapping-row">
+            <span class="fw-badge fw-armf">AI RMF</span>
+            <div class="mapping-tags">
+              <span class="map-tag">MAP-2.3 · IR 8596 Secure</span>
+            </div>
           </div>
+        </div>
         </div>
       </div>
 
@@ -1017,7 +1121,15 @@
               <span class="map-tag">PR.DS-01</span>
               <span class="map-tag">PR.DS-05</span>
             </div>
+          
+          <div class="mapping-row">
+            <span class="fw-badge fw-armf">AI RMF</span>
+            <div class="mapping-tags">
+              <span class="map-tag">GOVERN-6.2 · MAP-2.3 · AI 600-1 PV</span>
+            </div>
           </div>
+          <div class="ai-gap-note" data-gap="true">Gap: AI training data minimisation and membership inference attack protection not addressed by DLP policy</div>
+        </div>
         </div>
       </div>
 
@@ -1067,7 +1179,15 @@
               <span class="map-tag">DE.AE-03</span>
               <span class="map-tag">DE.CM-03</span>
             </div>
+          
+          <div class="mapping-row">
+            <span class="fw-badge fw-armf">AI RMF</span>
+            <div class="mapping-tags">
+              <span class="map-tag">MEASURE-2.6 · GOVERN-6.2</span>
+            </div>
           </div>
+          <div class="ai-gap-note" data-gap="true">Gap: ML observability signals (model confidence, prediction drift, input anomaly patterns) cannot be captured by conventional SIEM log collection</div>
+        </div>
         </div>
       </div>
 
@@ -1099,7 +1219,15 @@
               <span class="map-tag">DE.AE-02</span>
               <span class="map-tag">DE.AE-06</span>
             </div>
+          
+          <div class="mapping-row">
+            <span class="fw-badge fw-armf">AI RMF</span>
+            <div class="mapping-tags">
+              <span class="map-tag">MEASURE-2.5 · MEASURE-2.6 · IR 8596 Defend</span>
+            </div>
           </div>
+          <div class="ai-gap-note" data-gap="true">Gap: Detection rules designed for system behaviour cannot detect AI-specific failure modes — requires dedicated ML monitoring layer</div>
+        </div>
         </div>
       </div>
 
@@ -1129,7 +1257,15 @@
               <span class="map-tag">ID.RA-02</span>
               <span class="map-tag">DE.AE-02</span>
             </div>
+          
+          <div class="mapping-row">
+            <span class="fw-badge fw-armf">AI RMF</span>
+            <div class="mapping-tags">
+              <span class="map-tag">MAP-1.1 · MEASURE-2.5</span>
+            </div>
           </div>
+          <div class="ai-gap-note" data-gap="true">Extend: Threat intel feeds should include AI-specific IOCs — adversarial prompts, model inversion signatures, data poisoning indicators</div>
+        </div>
         </div>
       </div>
 
@@ -1177,7 +1313,15 @@
               <span class="map-tag">RS.MA-01</span>
               <span class="map-tag">RS.CO-01</span>
             </div>
+          
+          <div class="mapping-row">
+            <span class="fw-badge fw-armf">AI RMF</span>
+            <div class="mapping-tags">
+              <span class="map-tag">MANAGE-4.1 · MANAGE-4.2</span>
+            </div>
           </div>
+          <div class="ai-gap-note" data-gap="true">Gap: IRP must be extended with AI-specific playbooks — model rollback, training data quarantine, inference endpoint isolation</div>
+        </div>
         </div>
       </div>
 
@@ -1209,7 +1353,15 @@
               <span class="map-tag">RC.RP-01</span>
               <span class="map-tag">RC.RP-04</span>
             </div>
+          
+          <div class="mapping-row">
+            <span class="fw-badge fw-armf">AI RMF</span>
+            <div class="mapping-tags">
+              <span class="map-tag">MANAGE-4.1 · CP-9</span>
+            </div>
           </div>
+          <div class="ai-gap-note" data-gap="true">Extend: Backup scope must include model snapshots, training datasets, and fine-tuning checkpoints alongside system data</div>
+        </div>
         </div>
       </div>
 
@@ -1257,7 +1409,15 @@
               <span class="map-tag">ID.AM-08</span>
               <span class="map-tag">PR.PS-04</span>
             </div>
+          
+          <div class="mapping-row">
+            <span class="fw-badge fw-armf">AI RMF</span>
+            <div class="mapping-tags">
+              <span class="map-tag">MAP-2.2 · GOVERN-6.2 · IR 8596 Secure</span>
+            </div>
           </div>
+          <div class="ai-gap-note" data-gap="true">Extend: CSPM must cover AI service configurations — SageMaker, Vertex AI, Azure ML endpoints require equivalent posture scanning</div>
+        </div>
         </div>
       </div>
 
@@ -1289,7 +1449,15 @@
               <span class="map-tag">PR.PS-04</span>
               <span class="map-tag">ID.RA-01</span>
             </div>
+          
+          <div class="mapping-row">
+            <span class="fw-badge fw-armf">AI RMF</span>
+            <div class="mapping-tags">
+              <span class="map-tag">MAP-2.3 · MEASURE-2.5 · AI 600-1 SC</span>
+            </div>
           </div>
+          <div class="ai-gap-note" data-gap="true">Gap: SSDLC does not cover AI model supply chain — weights, tokenisers, and fine-tuning datasets require provenance verification and integrity checks</div>
+        </div>
         </div>
       </div>
 
@@ -1320,7 +1488,15 @@
               <span class="map-tag">PR.AA-03</span>
               <span class="map-tag">PR.DS-01</span>
             </div>
+          
+          <div class="mapping-row">
+            <span class="fw-badge fw-armf">AI RMF</span>
+            <div class="mapping-tags">
+              <span class="map-tag">GOVERN-6.2 · MAP-2.3</span>
+            </div>
           </div>
+          <div class="ai-gap-note" data-gap="true">Extend: Secrets management must cover third-party model provider API keys — these carry model access and billing risk beyond conventional credential scope</div>
+        </div>
         </div>
       </div>
 
@@ -1351,7 +1527,15 @@
               <span class="map-tag">PR.PS-06</span>
               <span class="map-tag">DE.CM-09</span>
             </div>
+          
+          <div class="mapping-row">
+            <span class="fw-badge fw-armf">AI RMF</span>
+            <div class="mapping-tags">
+              <span class="map-tag">MEASURE-2.6 · IR 8596 Secure/Thwart</span>
+            </div>
           </div>
+          <div class="ai-gap-note" data-gap="true">Gap: API security controls require AI-specific additions — prompt injection protection, output filtering, model extraction rate limiting distinct from abuse thresholds</div>
+        </div>
         </div>
       </div>
 
@@ -1400,7 +1584,15 @@
               <span class="map-tag">GV.OC-01</span>
               <span class="map-tag">GV.RM-01</span>
             </div>
+          
+          <div class="mapping-row">
+            <span class="fw-badge fw-armf">AI RMF</span>
+            <div class="mapping-tags">
+              <span class="map-tag">GOVERN-1.1 · GOVERN-1.2 · GOVERN-6.1</span>
+            </div>
           </div>
+          <div class="ai-gap-note" data-gap="true">Gap: Policy framework must be extended with AI-specific policies — AI use policy, human oversight requirements, model documentation standards, AI incident obligations</div>
+        </div>
         </div>
       </div>
 
@@ -1432,7 +1624,15 @@
               <span class="map-tag">GV.SC-01</span>
               <span class="map-tag">ID.AM-08</span>
             </div>
+          
+          <div class="mapping-row">
+            <span class="fw-badge fw-armf">AI RMF</span>
+            <div class="mapping-tags">
+              <span class="map-tag">GOVERN-6.1 · MAP-1.5 · AI 600-1 SC</span>
+            </div>
           </div>
+          <div class="ai-gap-note" data-gap="true">Gap: Vendor questionnaires do not assess model-level supply chain risks — third-party AI model providers, foundation model vendors, and AI-as-a-service APIs require AI-specific due diligence</div>
+        </div>
         </div>
       </div>
 
@@ -1464,7 +1664,15 @@
               <span class="map-tag">PR.AT-01</span>
               <span class="map-tag">PR.AT-02</span>
             </div>
+          
+          <div class="mapping-row">
+            <span class="fw-badge fw-armf">AI RMF</span>
+            <div class="mapping-tags">
+              <span class="map-tag">GOVERN-4.1 · GOVERN-4.2</span>
+            </div>
           </div>
+          <div class="ai-gap-note" data-gap="true">Extend: Awareness training must add AI-specific modules — AI social engineering, deepfake recognition, responsible AI use, and automation bias for decision-makers</div>
+        </div>
         </div>
       </div>
 
@@ -1495,6 +1703,271 @@
               <span class="map-tag">GV.RM-04</span>
               <span class="map-tag">ID.IM-02</span>
             </div>
+          
+          <div class="mapping-row">
+            <span class="fw-badge fw-armf">AI RMF</span>
+            <div class="mapping-tags">
+              <span class="map-tag">GOVERN-1.7 · GOVERN-6.2 · MANAGE-4.5</span>
+            </div>
+          </div>
+          <div class="ai-gap-note" data-gap="true">Extend: Audit scope must include AI system inventory, model risk register, AI incident log, and alignment to AI RMF maturity tiers</div>
+        </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+
+  <!-- ═══════════════════════════════════════════════
+       DOMAIN 9 — AI Risk Management Overlay
+  ════════════════════════════════════════════════ -->
+  <section class="domain risk-medium" data-risk="medium" data-ai-domain="true">
+    <div class="domain-header">
+      <div class="domain-risk-bar"></div>
+      <div class="domain-info">
+        <div class="domain-name">AI Risk Management Overlay <span class="domain-ai-badge">AI RMF 1.0 · IR 8596 Draft</span></div>
+        <div class="domain-desc">AI-specific governance, lifecycle risk management and adversarial threat controls — sits above all architecture domains</div>
+      </div>
+      <span class="domain-risk-badge">Medium</span>
+    </div>
+    <div class="controls-grid">
+
+      <div class="control-card" data-ai-card="true">
+        <div class="card-top">
+          <div class="control-name">AI System Inventory &amp; Classification</div>
+          <div class="control-id">AIO-01</div>
+        </div>
+        <div class="control-desc">Maintain a complete inventory of all AI systems including third-party models, APIs, and embedded components. Classify by risk tier and intended use. Enumerate unsanctioned usage. Required by AI RMF GOVERN-1.1.</div>
+        <div class="mappings">
+          <div class="mapping-row">
+            <span class="fw-badge fw-cis">CIS 18</span>
+            <div class="mapping-tags">
+              <span class="map-tag">CIS 1.1 – Inventory Enterprise Assets</span>
+              <span class="map-tag">CIS 2.1 – Inventory Software</span>
+            </div>
+          </div>
+          <div class="mapping-row">
+            <span class="fw-badge fw-nist">NIST</span>
+            <div class="mapping-tags">
+              <span class="map-tag">CM-8 System Component Inventory</span>
+              <span class="map-tag">SA-9 External System Services</span>
+            </div>
+          </div>
+          <div class="mapping-row">
+            <span class="fw-badge fw-csf">CSF</span>
+            <div class="mapping-tags">
+              <span class="map-tag">ID.AM-08</span>
+              <span class="map-tag">GV.OC-05</span>
+            </div>
+          </div>
+          <div class="mapping-row">
+            <span class="fw-badge fw-armf">AI RMF</span>
+            <div class="mapping-tags">
+              <span class="map-tag">GOVERN-1.1 AI Risk Policy</span>
+              <span class="map-tag">MAP-1.1 AI Context Establish</span>
+              <span class="map-tag">AI 600-1 §1 Inventory</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="control-card" data-ai-card="true">
+        <div class="card-top">
+          <div class="control-name">AI Model Supply Chain Security</div>
+          <div class="control-id">AIO-02</div>
+        </div>
+        <div class="control-desc">Verify provenance and integrity of all model weights, tokenisers, embeddings, and fine-tuning datasets from third-party sources. Apply SBOM-equivalent model bill of materials. Addresses AI 600-1 supply chain risk category.</div>
+        <div class="mappings">
+          <div class="mapping-row">
+            <span class="fw-badge fw-cis">CIS 18</span>
+            <div class="mapping-tags">
+              <span class="map-tag">CIS 15.2 – Supply Chain Policy</span>
+              <span class="map-tag">CIS 2.3 – Address Unauthorised Software</span>
+            </div>
+          </div>
+          <div class="mapping-row">
+            <span class="fw-badge fw-nist">NIST</span>
+            <div class="mapping-tags">
+              <span class="map-tag">SR-3 Supply Chain Controls</span>
+              <span class="map-tag">SR-4 Provenance</span>
+              <span class="map-tag">SA-12 Supply Chain Protection</span>
+            </div>
+          </div>
+          <div class="mapping-row">
+            <span class="fw-badge fw-csf">CSF</span>
+            <div class="mapping-tags">
+              <span class="map-tag">GV.SC-06</span>
+              <span class="map-tag">ID.AM-08</span>
+            </div>
+          </div>
+          <div class="mapping-row">
+            <span class="fw-badge fw-armf">AI RMF</span>
+            <div class="mapping-tags">
+              <span class="map-tag">MAP-2.3 AI Supply Chain Risk</span>
+              <span class="map-tag">GOVERN-6.1 Risk Oversight</span>
+              <span class="map-tag">AI 600-1 Supply Chain</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="control-card" data-ai-card="true">
+        <div class="card-top">
+          <div class="control-name">Training Data Integrity &amp; Poisoning Defence</div>
+          <div class="control-id">AIO-03</div>
+        </div>
+        <div class="control-desc">Validate and audit training datasets for integrity, provenance, and adversarial manipulation. Implement data lineage tracking. Test for data poisoning via held-out validation sets. Addresses AI 600-1 data poisoning risk category — no equivalent exists in conventional DAT controls.</div>
+        <div class="mappings">
+          <div class="mapping-row">
+            <span class="fw-badge fw-cis">CIS 18</span>
+            <div class="mapping-tags">
+              <span class="map-tag">CIS 3.1 – Data Management Policy</span>
+              <span class="map-tag">CIS 3.7 – Data Classification</span>
+            </div>
+          </div>
+          <div class="mapping-row">
+            <span class="fw-badge fw-nist">NIST</span>
+            <div class="mapping-tags">
+              <span class="map-tag">SI-7 Software &amp; Info Integrity</span>
+              <span class="map-tag">SA-11 Developer Testing</span>
+              <span class="map-tag">COSAiS SI overlay (draft)</span>
+            </div>
+          </div>
+          <div class="mapping-row">
+            <span class="fw-badge fw-csf">CSF</span>
+            <div class="mapping-tags">
+              <span class="map-tag">PR.DS-01</span>
+              <span class="map-tag">IR 8596 Secure</span>
+            </div>
+          </div>
+          <div class="mapping-row">
+            <span class="fw-badge fw-armf">AI RMF</span>
+            <div class="mapping-tags">
+              <span class="map-tag">MAP-2.3 AI Risk Identification</span>
+              <span class="map-tag">MEASURE-2.5 Robustness Testing</span>
+              <span class="map-tag">AI 600-1 Data Poisoning</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="control-card" data-ai-card="true">
+        <div class="card-top">
+          <div class="control-name">Adversarial Robustness Testing</div>
+          <div class="control-id">AIO-04</div>
+        </div>
+        <div class="control-desc">Test AI models against adversarial inputs, prompt injection, model inversion, and membership inference attacks prior to deployment and on a regular cadence. Distinct from DAST — requires ML-specific tooling. Maps to APP-02 SSDLC extension.</div>
+        <div class="mappings">
+          <div class="mapping-row">
+            <span class="fw-badge fw-cis">CIS 18</span>
+            <div class="mapping-tags">
+              <span class="map-tag">CIS 16.3 – App Penetration Testing</span>
+              <span class="map-tag">CIS 18.5 – Penetration Tests</span>
+            </div>
+          </div>
+          <div class="mapping-row">
+            <span class="fw-badge fw-nist">NIST</span>
+            <div class="mapping-tags">
+              <span class="map-tag">SA-11(2) Threat Modelling</span>
+              <span class="map-tag">RA-5 Vulnerability Monitoring</span>
+              <span class="map-tag">COSAiS RA overlay (draft)</span>
+            </div>
+          </div>
+          <div class="mapping-row">
+            <span class="fw-badge fw-csf">CSF</span>
+            <div class="mapping-tags">
+              <span class="map-tag">ID.RA-01</span>
+              <span class="map-tag">IR 8596 Secure/Thwart</span>
+            </div>
+          </div>
+          <div class="mapping-row">
+            <span class="fw-badge fw-armf">AI RMF</span>
+            <div class="mapping-tags">
+              <span class="map-tag">MEASURE-2.5 AI Robustness</span>
+              <span class="map-tag">MEASURE-2.6 Adversarial Testing</span>
+              <span class="map-tag">AI 600-1 Prompt Injection</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="control-card" data-ai-card="true">
+        <div class="card-top">
+          <div class="control-name">ML Observability &amp; Model Monitoring</div>
+          <div class="control-id">AIO-05</div>
+        </div>
+        <div class="control-desc">Monitor deployed models for prediction drift, confidence distribution shifts, input anomaly patterns, and output quality degradation. Conventional SIEM cannot capture these signals — requires dedicated ML observability tooling feeding alongside security telemetry.</div>
+        <div class="mappings">
+          <div class="mapping-row">
+            <span class="fw-badge fw-cis">CIS 18</span>
+            <div class="mapping-tags">
+              <span class="map-tag">CIS 8.2 – Collect Audit Logs</span>
+              <span class="map-tag">CIS 8.11 – Audit Log Reviews</span>
+            </div>
+          </div>
+          <div class="mapping-row">
+            <span class="fw-badge fw-nist">NIST</span>
+            <div class="mapping-tags">
+              <span class="map-tag">AU-6 Audit Review</span>
+              <span class="map-tag">SI-4 System Monitoring</span>
+              <span class="map-tag">COSAiS AU overlay (draft)</span>
+            </div>
+          </div>
+          <div class="mapping-row">
+            <span class="fw-badge fw-csf">CSF</span>
+            <div class="mapping-tags">
+              <span class="map-tag">DE.CM-09</span>
+              <span class="map-tag">IR 8596 Defend</span>
+            </div>
+          </div>
+          <div class="mapping-row">
+            <span class="fw-badge fw-armf">AI RMF</span>
+            <div class="mapping-tags">
+              <span class="map-tag">MEASURE-2.6 AI Performance Monitor</span>
+              <span class="map-tag">MANAGE-4.2 AI Risk Treatment</span>
+              <span class="map-tag">AI 600-1 Hallucination</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="control-card" data-ai-card="true">
+        <div class="card-top">
+          <div class="control-name">AI Incident Response &amp; Model Rollback</div>
+          <div class="control-id">AIO-06</div>
+        </div>
+        <div class="control-desc">Extend IRP with AI-specific playbooks covering model rollback, training data quarantine, inference endpoint isolation, and regulator notification for AI-involved incidents. Model snapshots must be included in backup and recovery scope.</div>
+        <div class="mappings">
+          <div class="mapping-row">
+            <span class="fw-badge fw-cis">CIS 18</span>
+            <div class="mapping-tags">
+              <span class="map-tag">CIS 17.2 – Establish IR Process</span>
+              <span class="map-tag">CIS 11.1 – Data Recovery Process</span>
+            </div>
+          </div>
+          <div class="mapping-row">
+            <span class="fw-badge fw-nist">NIST</span>
+            <div class="mapping-tags">
+              <span class="map-tag">IR-8 Incident Response Plan</span>
+              <span class="map-tag">CP-9 System Backup</span>
+              <span class="map-tag">CP-10 Recovery &amp; Reconstitution</span>
+            </div>
+          </div>
+          <div class="mapping-row">
+            <span class="fw-badge fw-csf">CSF</span>
+            <div class="mapping-tags">
+              <span class="map-tag">RS.MA-01</span>
+              <span class="map-tag">RC.RP-01</span>
+            </div>
+          </div>
+          <div class="mapping-row">
+            <span class="fw-badge fw-armf">AI RMF</span>
+            <div class="mapping-tags">
+              <span class="map-tag">MANAGE-4.1 AI Incident Response</span>
+              <span class="map-tag">MANAGE-4.2 AI Risk Treatment</span>
+              <span class="map-tag">MANAGE-4.5 AI Lessons Learned</span>
+            </div>
           </div>
         </div>
       </div>
@@ -1505,18 +1978,20 @@
 </main>
 
 <footer>
-  <div class="footer-text">Security Architecture Control Mapping Framework · CIS Controls v8 · NIST SP 800-53 Rev 5 · NIST CSF 2.0</div>
+  <div class="footer-text">Security Architecture Control Mapping Framework · CIS Controls v8 · NIST SP 800-53 Rev 5 · NIST CSF 2.0 · NIST AI RMF 1.0 · NIST IR 8596 (draft)</div>
   <div class="footer-badges">
     <span class="footer-badge">CIS v8</span>
     <span class="footer-badge">NIST 800-53 r5</span>
     <span class="footer-badge">CSF 2.0</span>
+    <span class="footer-badge">AI RMF 1.0</span>
+    <span class="footer-badge">IR 8596 draft</span>
   </div>
 </footer>
 
 <script>
-  const riskBtns = ['all','critical','high','medium','low'];
   let activeRisk = 'all';
   let activeFramework = null;
+  let showGapsOnly = false;
 
   function filterRisk(risk, btn) {
     activeRisk = risk;
@@ -1537,11 +2012,35 @@
     applyFilters();
   }
 
+  function filterGaps(btn) {
+    showGapsOnly = !showGapsOnly;
+    btn.classList.toggle('active', showGapsOnly);
+    if (showGapsOnly) {
+      btn.style.background = 'var(--armf-dim)';
+      btn.style.color = 'var(--armf)';
+      btn.style.borderColor = 'rgba(224,169,74,0.4)';
+    } else {
+      btn.style.background = '';
+      btn.style.color = '';
+      btn.style.borderColor = '';
+    }
+    applyFilters();
+  }
+
   function applyFilters() {
-    /* ── Risk: show/hide entire domain sections ── */
     document.querySelectorAll('.domain').forEach(domain => {
-      const match = activeRisk === 'all' || domain.dataset.risk === activeRisk;
-      domain.classList.toggle('hidden', !match);
+      const riskMatch = activeRisk === 'all' || domain.dataset.risk === activeRisk;
+      if (!riskMatch) { domain.classList.add('hidden'); return; }
+
+      let anyVisible = false;
+      domain.querySelectorAll('.control-card').forEach(card => {
+        const hasGap = card.querySelector('.ai-gap-note') !== null || card.dataset.aiCard === 'true';
+        const gapMatch = !showGapsOnly || hasGap;
+        if (gapMatch) { card.classList.remove('hidden'); anyVisible = true; }
+        else { card.classList.add('hidden'); }
+      });
+
+      domain.classList.toggle('hidden', !anyVisible);
     });
 
     /* ── Framework: dim non-selected mapping rows, highlight selected ── */
@@ -1557,7 +2056,6 @@
       }
     });
 
-    /* ── Framework: also highlight the card border if its framework is active ── */
     document.querySelectorAll('.control-card').forEach(card => {
       card.classList.toggle('fw-focused', !!activeFramework);
     });
